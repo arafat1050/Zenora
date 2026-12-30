@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      (function () {
+        try {
+          document.documentElement.classList.remove('dark');
+          localStorage.setItem('explore_theme', 'light');
+        } catch (e) {
+          document.documentElement.classList.remove('dark');
+        }
+      })();
+    </script>
+    <meta name="theme-color" content="#6d28d9" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="ZENORA" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <title>ZENORA — প্রিমিয়াম লাইফস্টাইল ও আর্ট স্টোর</title>
+    <meta name="description" content="ZENORA: সাধারণ পণ্য, ফ্যাশন ও কাস্টম টাইপোগ্রাফি আর্টের প্রিমিয়াম ই-কমার্স অভিজ্ঞতা।" />
+    <meta property="og:title" content="ZENORA — প্রিমিয়াম ই-কমার্স শপ" />
+    <meta property="og:description" content="সাধারণ পণ্য, লাইফস্টাইল ও কাস্টম টাইপোগ্রাফির আধুনিক প্ল্যাটফর্ম।" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" href="/fonts/SolaimanLipi.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  </head>
+  <body class="bg-[#f5f6fb] text-slate-900 dark:bg-zinc-950 dark:text-zinc-100 antialiased selection:bg-violet-500 selection:text-white transition-colors duration-200">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+

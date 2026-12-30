@@ -1,0 +1,236 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default deny all)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Identity & Validation Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email == 'bdhecker34@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Entity Schema Validators (Blueprint-synced)
+    function isValidCategory(data) {
+      return data.keys().hasAll(['id', 'name'])
+        && data.keys().hasOnly([
+          'id', 'name', 'nameEn', 'subtitle', 'description',
+          'iconName', 'accentColor', 'image', 'subCategories'
+        ])
+        && isValidId(data.id)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 150
+        && (!('nameEn' in data) || (data.nameEn is string && data.nameEn.size() <= 150))
+        && (!('subtitle' in data) || (data.subtitle is string && data.subtitle.size() <= 250))
+        && (!('description' in data) || (data.description is string && data.description.size() <= 1000))
+        && (!('iconName' in data) || (data.iconName is string && data.iconName.size() <= 60))
+        && (!('accentColor' in data) || (data.accentColor is string && data.accentColor.size() <= 40))
+        && (!('image' in data) || (data.image is string && data.image.size() <= 1000))
+        && (!('subCategories' in data) || (data.subCategories is list && data.subCategories.size() <= 30));
+    }
+
+    function isValidProduct(data) {
+      return data.keys().hasAll(['id', 'title', 'categoryId', 'price'])
+        && data.keys().hasOnly([
+          'id', 'title', 'englishTitle', 'categoryId', 'categoryName',
+          'subCategoryId', 'subCategoryName', 'productType',
+          'price', 'originalPrice', 'image', 'badge', 'description',
+          'features', 'inStock', 'rating', 'reviewsCount', 'sortOrder',
+          'packageDetails', 'subscriptionDuration', 'availableVariants',
+          'physicalData', 'digitalData', 'artData', 'smmData', 'rechargeData'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.categoryId)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && data.price is number && data.price >= 0 && data.price <= 10000000
+        && (!('englishTitle' in data) || (data.englishTitle is string && data.englishTitle.size() <= 200))
+        && (!('categoryName' in data) || (data.categoryName is string && data.categoryName.size() <= 150))
+        && (!('subCategoryId' in data) || (data.subCategoryId is string && data.subCategoryId.size() <= 128))
+        && (!('subCategoryName' in data) || (data.subCategoryName is string && data.subCategoryName.size() <= 150))
+        && (!('productType' in data) || (data.productType is string && data.productType.size() <= 40))
+        && (!('image' in data) || (data.image is string && data.image.size() <= 1000))
+        && (!('badge' in data) || (data.badge is string && data.badge.size() <= 80))
+        && (!('description' in data) || (data.description is string && data.description.size() <= 3000))
+        && (!('originalPrice' in data) || data.originalPrice is number)
+        && (!('rating' in data) || data.rating is number)
+        && (!('reviewsCount' in data) || data.reviewsCount is number)
+        && (!('sortOrder' in data) || (data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 100000))
+        && (!('inStock' in data) || data.inStock is bool)
+        && (!('features' in data) || (data.features is list && data.features.size() <= 30))
+        && (!('packageDetails' in data) || (data.packageDetails is string && data.packageDetails.size() <= 500))
+        && (!('subscriptionDuration' in data) || (data.subscriptionDuration is string && data.subscriptionDuration.size() <= 120))
+        && (!('availableVariants' in data) || (data.availableVariants is list && data.availableVariants.size() <= 50))
+        && (!('physicalData' in data) || data.physicalData is map)
+        && (!('digitalData' in data) || data.digitalData is map)
+        && (!('artData' in data) || data.artData is map)
+        && (!('smmData' in data) || data.smmData is map)
+        && (!('rechargeData' in data) || data.rechargeData is map);
+    }
+
+    function isValidOrder(data) {
+      return data.keys().hasAll([
+          'id', 'productTitle', 'totalAmount', 'status', 'customerName', 'mobileNumber'
+        ])
+        && data.keys().hasOnly([
+          'id', 'orderDate', 'categoryType', 'productTitle', 'productId',
+          'totalAmount', 'status', 'customerName', 'mobileNumber',
+          'paymentMethod', 'transactionId', 'additionalNote',
+          'subscriptionPlan', 'gmailAddress', 'accountType',
+          'size', 'color', 'quantity', 'deliveryAddress', 'deliveryArea', 'deliveryFee',
+          'printFormat', 'frameSize', 'frameColor', 'customTypographyText', 'deliveryEmail',
+          'formId', 'formName', 'selectedVariant', 'selectedPackage',
+          'customFields', 'priceBreakdown', 'submissionToken'
+        ])
+        && isValidId(data.id)
+        && data.productTitle is string && data.productTitle.size() >= 1 && data.productTitle.size() <= 250
+        && data.totalAmount is number && data.totalAmount >= 0 && data.totalAmount <= 10000000
+        && data.status in ['Pending', 'Processing', 'Shipped', 'Completed', 'Cancelled']
+        && data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 150
+        && data.mobileNumber is string && data.mobileNumber.size() >= 6 && data.mobileNumber.size() <= 30
+        && (!('orderDate' in data) || (data.orderDate is string && data.orderDate.size() <= 60))
+        && (!('categoryType' in data) || (data.categoryType is string && data.categoryType.size() <= 128))
+        && (!('productId' in data) || (data.productId is string && data.productId.size() <= 128))
+        && (!('paymentMethod' in data) || (data.paymentMethod is string && data.paymentMethod.size() <= 60))
+        && (!('transactionId' in data) || (data.transactionId is string && data.transactionId.size() <= 120))
+        && (!('additionalNote' in data) || (data.additionalNote is string && data.additionalNote.size() <= 1000))
+        && (!('subscriptionPlan' in data) || (data.subscriptionPlan is string && data.subscriptionPlan.size() <= 150))
+        && (!('gmailAddress' in data) || (data.gmailAddress is string && data.gmailAddress.size() <= 200))
+        && (!('accountType' in data) || (data.accountType is string && data.accountType.size() <= 150))
+        && (!('size' in data) || (data.size is string && data.size.size() <= 50))
+        && (!('color' in data) || (data.color is string && data.color.size() <= 80))
+        && (!('quantity' in data) || data.quantity is number)
+        && (!('deliveryAddress' in data) || (data.deliveryAddress is string && data.deliveryAddress.size() <= 500))
+        && (!('deliveryArea' in data) || (data.deliveryArea is string && data.deliveryArea.size() <= 60))
+        && (!('deliveryFee' in data) || data.deliveryFee is number)
+        && (!('printFormat' in data) || (data.printFormat is string && data.printFormat.size() <= 150))
+        && (!('frameSize' in data) || (data.frameSize is string && data.frameSize.size() <= 100))
+        && (!('frameColor' in data) || (data.frameColor is string && data.frameColor.size() <= 100))
+        && (!('customTypographyText' in data) || (data.customTypographyText is string && data.customTypographyText.size() <= 500))
+        && (!('deliveryEmail' in data) || (data.deliveryEmail is string && data.deliveryEmail.size() <= 200))
+        && (!('formId' in data) || (data.formId is string && data.formId.size() <= 128))
+        && (!('formName' in data) || (data.formName is string && data.formName.size() <= 200))
+        && (!('selectedVariant' in data) || (data.selectedVariant is string && data.selectedVariant.size() <= 200))
+        && (!('selectedPackage' in data) || (data.selectedPackage is string && data.selectedPackage.size() <= 200))
+        && (!('customFields' in data) || (data.customFields is list && data.customFields.size() <= 60))
+        && (!('priceBreakdown' in data) || data.priceBreakdown is map)
+        && (!('submissionToken' in data) || (data.submissionToken is string && data.submissionToken.size() <= 128));
+    }
+
+    function isValidOrderForm(data) {
+      return data.keys().hasAll([
+          'id', 'name', 'status', 'assignment', 'fields', 'pricing', 'productDisplay', 'design'
+        ])
+        && data.keys().hasOnly([
+          'id', 'name', 'status', 'isDefaultTemplate', 'assignment',
+          'fields', 'pricing', 'productDisplay', 'design',
+          'publishedSnapshot', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 200
+        && data.status in ['draft', 'published']
+        && (!('isDefaultTemplate' in data) || data.isDefaultTemplate is bool)
+        && data.assignment is map
+        && data.fields is list && data.fields.size() <= 80
+        && data.pricing is map
+        && data.productDisplay is map
+        && data.design is map
+        && (!('publishedSnapshot' in data) || data.publishedSnapshot is map)
+        && (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 64))
+        && (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64));
+    }
+
+    function isValidSettings(data) {
+      return data.keys().hasOnly([
+          'showNoticeBox', 'noticeBoxTitle', 'noticeBoxMessage',
+          'bkashNumber', 'nagadNumber', 'rocketNumber',
+          'supportPhone', 'supportWhatsApp',
+          'heroBackgroundImage', 'heroSlides', 'featuredProductIds'
+        ])
+        && (!('showNoticeBox' in data) || data.showNoticeBox is bool)
+        && (!('noticeBoxTitle' in data) || (data.noticeBoxTitle is string && data.noticeBoxTitle.size() <= 200))
+        && (!('noticeBoxMessage' in data) || (data.noticeBoxMessage is string && data.noticeBoxMessage.size() <= 1000))
+        && (!('bkashNumber' in data) || (data.bkashNumber is string && data.bkashNumber.size() <= 40))
+        && (!('nagadNumber' in data) || (data.nagadNumber is string && data.nagadNumber.size() <= 40))
+        && (!('rocketNumber' in data) || (data.rocketNumber is string && data.rocketNumber.size() <= 40))
+        && (!('supportPhone' in data) || (data.supportPhone is string && data.supportPhone.size() <= 40))
+        && (!('supportWhatsApp' in data) || (data.supportWhatsApp is string && data.supportWhatsApp.size() <= 200))
+        && (!('heroBackgroundImage' in data) || (data.heroBackgroundImage is string && data.heroBackgroundImage.size() <= 1000))
+        && (!('heroSlides' in data) || (
+          data.heroSlides is list
+          && data.heroSlides.size() <= 5
+          && (data.heroSlides.size() == 0 || (data.heroSlides[0] is string && data.heroSlides[0].size() <= 1000))
+        ))
+        && (!('featuredProductIds' in data) || (
+          data.featuredProductIds is list
+          && data.featuredProductIds.size() <= 30
+          && (data.featuredProductIds.size() == 0 || (data.featuredProductIds[0] is string && data.featuredProductIds[0].size() <= 128))
+        ));
+    }
+
+    // Categories: Public storefront read/list, Admin write
+    match /categories/{categoryId} {
+      allow get: if isValidId(categoryId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(categoryId) && isValidCategory(request.resource.data) && request.resource.data.id == categoryId;
+      allow update: if isAdmin() && isValidId(categoryId) && isValidCategory(request.resource.data) && request.resource.data.id == resource.data.id;
+      allow delete: if isAdmin() && isValidId(categoryId);
+    }
+
+    // Products: Public storefront read/list, Admin write
+    match /products/{productId} {
+      allow get: if isValidId(productId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(productId) && isValidProduct(request.resource.data) && request.resource.data.id == productId;
+      allow update: if isAdmin() && isValidId(productId) && isValidProduct(request.resource.data) && request.resource.data.id == resource.data.id;
+      allow delete: if isAdmin() && isValidId(productId);
+    }
+
+    // Dynamic Order Forms: Public reads only published forms; Admin manages drafts & published
+    match /orderForms/{formId} {
+      allow get: if isValidId(formId) && (resource.data.status == 'published' || isAdmin());
+      allow list: if isAdmin() || resource.data.status == 'published';
+      allow create: if isAdmin() && isValidId(formId) && isValidOrderForm(request.resource.data) && request.resource.data.id == formId;
+      allow update: if isAdmin() && isValidId(formId) && isValidOrderForm(request.resource.data) && request.resource.data.id == resource.data.id;
+      allow delete: if isAdmin() && isValidId(formId);
+    }
+
+    // Orders: Public create (status forced Pending) & get by exact ID (for tracking), Admin list/update/delete
+    match /orders/{orderId} {
+      allow get: if isValidId(orderId);
+      allow list: if isAdmin();
+      allow create: if isValidId(orderId)
+        && isValidOrder(request.resource.data)
+        && request.resource.data.id == orderId
+        && request.resource.data.status == 'Pending';
+      allow update: if isAdmin()
+        && isValidId(orderId)
+        && isValidOrder(request.resource.data)
+        && request.resource.data.id == resource.data.id
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
+      allow delete: if isAdmin() && isValidId(orderId);
+    }
+
+    // Store Settings: Public get by doc ID (e.g. 'global'), no blanket list, Admin write
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId);
+      allow list: if false;
+      allow create, update: if isAdmin() && isValidId(settingId) && isValidSettings(request.resource.data);
+      allow delete: if isAdmin() && isValidId(settingId);
+    }
+  }
+}

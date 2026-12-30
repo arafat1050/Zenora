@@ -1,0 +1,156 @@
+{
+  "entities": {
+    "Category": {
+      "title": "Category",
+      "description": "Product category metadata",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 150 },
+        "nameEn": { "type": "string", "maxLength": 150 },
+        "subtitle": { "type": "string", "maxLength": 250 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "iconName": { "type": "string", "maxLength": 60 },
+        "accentColor": { "type": "string", "maxLength": 40 },
+        "image": { "type": "string", "maxLength": 1000 },
+        "subCategories": { "type": "array", "description": "Sub-categories list" }
+      },
+      "required": ["id", "name"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Store items including physical, digital, subscription, SMM, recharge, and art products",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 200 },
+        "englishTitle": { "type": "string", "maxLength": 200 },
+        "categoryId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "categoryName": { "type": "string", "maxLength": 150 },
+        "subCategoryId": { "type": "string", "maxLength": 128 },
+        "subCategoryName": { "type": "string", "maxLength": 150 },
+        "productType": { "type": "string", "maxLength": 40 },
+        "price": { "type": "number" },
+        "originalPrice": { "type": "number" },
+        "image": { "type": "string", "maxLength": 1000 },
+        "badge": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 3000 },
+        "features": { "type": "array", "description": "Product highlights" },
+        "inStock": { "type": "boolean" },
+        "rating": { "type": "number" },
+        "reviewsCount": { "type": "number" },
+        "sortOrder": { "type": "number" },
+        "packageDetails": { "type": "string", "maxLength": 500 },
+        "subscriptionDuration": { "type": "string", "maxLength": 120 },
+        "availableVariants": { "type": "array", "description": "Available variant labels" },
+        "physicalData": { "type": "object", "description": "Physical product variant metadata" },
+        "digitalData": { "type": "object", "description": "Digital subscription variant metadata" },
+        "artData": { "type": "object", "description": "Art and typography variant metadata" },
+        "smmData": { "type": "object", "description": "SMM panel service metadata" },
+        "rechargeData": { "type": "object", "description": "Mobile recharge service metadata" }
+      },
+      "required": ["id", "title", "categoryId", "price"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer order record with dynamic form fields and authoritative price breakdown",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderDate": { "type": "string", "maxLength": 60 },
+        "categoryType": { "type": "string", "maxLength": 128 },
+        "productTitle": { "type": "string", "maxLength": 250 },
+        "productId": { "type": "string", "maxLength": 128 },
+        "totalAmount": { "type": "number" },
+        "status": { "type": "string", "enum": ["Pending", "Processing", "Shipped", "Completed", "Cancelled"] },
+        "customerName": { "type": "string", "maxLength": 150 },
+        "mobileNumber": { "type": "string", "maxLength": 30 },
+        "paymentMethod": { "type": "string", "maxLength": 60 },
+        "transactionId": { "type": "string", "maxLength": 120 },
+        "additionalNote": { "type": "string", "maxLength": 1000 },
+        "subscriptionPlan": { "type": "string", "maxLength": 150 },
+        "gmailAddress": { "type": "string", "maxLength": 200 },
+        "accountType": { "type": "string", "maxLength": 150 },
+        "size": { "type": "string", "maxLength": 50 },
+        "color": { "type": "string", "maxLength": 80 },
+        "quantity": { "type": "number" },
+        "deliveryAddress": { "type": "string", "maxLength": 500 },
+        "deliveryArea": { "type": "string", "maxLength": 60 },
+        "deliveryFee": { "type": "number" },
+        "printFormat": { "type": "string", "maxLength": 150 },
+        "frameSize": { "type": "string", "maxLength": 100 },
+        "frameColor": { "type": "string", "maxLength": 100 },
+        "customTypographyText": { "type": "string", "maxLength": 500 },
+        "deliveryEmail": { "type": "string", "maxLength": 200 },
+        "formId": { "type": "string", "maxLength": 128 },
+        "formName": { "type": "string", "maxLength": 200 },
+        "selectedVariant": { "type": "string", "maxLength": 200 },
+        "selectedPackage": { "type": "string", "maxLength": 200 },
+        "customFields": { "type": "array", "description": "Submitted dynamic form fields" },
+        "priceBreakdown": { "type": "object", "description": "Verified order price breakdown" },
+        "submissionToken": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["id", "productTitle", "totalAmount", "status", "customerName", "mobileNumber"]
+    },
+    "OrderForm": {
+      "title": "OrderForm",
+      "description": "Smart Dynamic Order Form Builder template and published snapshot",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 200 },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "isDefaultTemplate": { "type": "boolean" },
+        "assignment": { "type": "object", "description": "Category/Subcategory/Product assignment target" },
+        "fields": { "type": "array", "description": "Ordered list of form field configs" },
+        "pricing": { "type": "object", "description": "Dynamic pricing rules and coupon codes" },
+        "productDisplay": { "type": "object", "description": "Auto-populated product info display overrides" },
+        "design": { "type": "object", "description": "Form visual styling and layout settings" },
+        "publishedSnapshot": { "type": "object", "description": "Published immutable form schema snapshot" },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "name", "status", "assignment", "fields", "pricing", "productDisplay", "design"]
+    },
+    "StoreSettings": {
+      "title": "StoreSettings",
+      "description": "Site-wide configuration and payment numbers",
+      "type": "object",
+      "properties": {
+        "showNoticeBox": { "type": "boolean" },
+        "noticeBoxTitle": { "type": "string", "maxLength": 200 },
+        "noticeBoxMessage": { "type": "string", "maxLength": 1000 },
+        "bkashNumber": { "type": "string", "maxLength": 40 },
+        "nagadNumber": { "type": "string", "maxLength": 40 },
+        "rocketNumber": { "type": "string", "maxLength": 40 },
+        "supportPhone": { "type": "string", "maxLength": 40 },
+        "supportWhatsApp": { "type": "string", "maxLength": 200 },
+        "heroBackgroundImage": { "type": "string", "maxLength": 1000 },
+        "heroSlides": { "type": "array", "description": "Up to 5 custom 16:9 top slider image URLs" },
+        "featuredProductIds": { "type": "array", "description": "Ordered list of featured slider product IDs" }
+      }
+    }
+  },
+  "firestore": {
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Store categories"
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Store inventory products"
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer orders collection"
+    },
+    "/orderForms/{formId}": {
+      "schema": { "$ref": "#/entities/OrderForm" },
+      "description": "Dynamic order form templates"
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/StoreSettings" },
+      "description": "Store settings collection"
+    }
+  }
+}

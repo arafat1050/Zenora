@@ -1,0 +1,6 @@
+{
+  "name": "Explore - Premium Lifestyle & Digital Store",
+  "description": "প্রিমিয়াম কোয়ালিটি লাইফস্টাইল পণ্য, ডিজিটাল সাবস্ক্রিপশন এবং কাস্টম টাইপোগ্রাফি আর্টের আধুনিক প্ল্যাটফর্ম।",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
