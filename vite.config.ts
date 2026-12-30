@@ -12,7 +12,7 @@ export default defineConfig(() => {
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'icon.svg', 'explore-logo-light.png', 'fonts/SolaimanLipi.ttf'],
+        includeAssets: ['favicon.ico', 'favicon-32x32.png', 'apple-touch-icon.png', 'explore-logo-light.png', 'fonts/SolaimanLipi.ttf'],
         manifest: {
           id: '/',
           name: 'ZENORA — প্রিমিয়াম লাইফস্টাইল ও আর্ট স্টোর',
@@ -20,7 +20,7 @@ export default defineConfig(() => {
           description:
             'সাধারণ পণ্য, লাইফস্টাইল ও কাস্টম টাইপোগ্রাফি আর্টের প্রিমিয়াম ই-কমার্স ওয়েব অ্যাপ।',
           theme_color: '#6d28d9',
-          background_color: '#0c0b29',
+          background_color: '#ffffff',
           display: 'standalone',
           start_url: '/',
           scope: '/',
