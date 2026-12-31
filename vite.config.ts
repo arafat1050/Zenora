@@ -12,7 +12,7 @@ export default defineConfig(() => {
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['favicon.ico', 'favicon-32x32.png', 'apple-touch-icon.png', 'explore-logo-light.png', 'fonts/SolaimanLipi.ttf'],
+        includeAssets: ['favicon.ico', 'favicon-16x16.png', 'favicon-32x32.png', 'apple-touch-icon.png', 'explore-logo-light.png', 'fonts/SolaimanLipi.ttf'],
         manifest: {
           id: '/',
           name: 'ZENORA — প্রিমিয়াম লাইফস্টাইল ও আর্ট স্টোর',
